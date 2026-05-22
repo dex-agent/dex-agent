@@ -108,3 +108,21 @@ What the health check validates:
 - Let each operator configure live-check credentials locally after startup instead of sharing one checked-in identity.
 - Rotate Telegram and GitHub tokens if they are ever exposed.
 - If you reinstall dependencies on macOS, rerun `npm run healthcheck`; the bot now auto-repairs `node-pty` helper permissions on startup.
+
+## Sanitized Secret Scan
+
+Use the local scanner before and after history remediation work involving GitHub
+tokens:
+
+```bash
+node scripts/scan-github-token-patterns.mjs
+```
+
+The scanner reports only pattern type, hit counts, files, line numbers, and
+commit counts. It must not be changed to print matched values. Treat
+`historySecretHits > 0` as the gate for backup, mirror clone, `git-filter-repo`,
+force-with-lease push, and fresh remote clone validation.
+
+Keep backups outside the repository, keep `.env` ignored and untracked, and
+rotate any real token that was ever exposed before relying on a clean Git
+history.

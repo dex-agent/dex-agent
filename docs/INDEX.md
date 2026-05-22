@@ -14,6 +14,7 @@ Papel: `camada 1 local - catalogo rapido de docs do dex-agent`
 
 - `docs.enterprise-architecture` | status: `ativo` | tipo: `doc` | resumo: `Enterprise Architecture` | abre: `docs/enterprise-architecture.md` | fallback: `INDEX.md`
 - `docs.operations` | status: `ativo` | tipo: `doc` | resumo: `Operations Guide` | abre: `docs/operations.md` | fallback: `INDEX.md`
+- `docs.operations.sanitized-secret-scan` | status: `ativo` | tipo: `secao` | resumo: `Scanner sanitizado para padroes de token GitHub` | abre: `docs/operations.md#sanitized-secret-scan` | fallback: `docs.operations`
 - `docs.phase-1-roadmap` | status: `ativo` | tipo: `doc` | resumo: `Phase 1 Roadmap` | abre: `docs/phase-1-roadmap.md` | fallback: `INDEX.md`
 - `docs.release` | status: `ativo` | tipo: `doc` | resumo: `Release Process` | abre: `docs/release.md` | fallback: `INDEX.md`
 - `docs.audio-exemplos` | status: `ativo` | tipo: `doc` | resumo: `indice local ou documentos da pasta audio-exemplos` | abre: `docs/audio-exemplos/` | fallback: `docs/INDEX.md`

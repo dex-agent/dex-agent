@@ -10,6 +10,7 @@ bot.log
 !.agents/
 !.agents/CONTACTS.example.json
 .codex/
+.ppirtv/
 .playwright-cli/
 docs/audio-exemplos/
 config/*.local.json
