@@ -183,8 +183,31 @@ powershell -ExecutionPolicy Bypass -File .\scripts\bootstrap-dex-agent-parent.ps
 
 ## Prompt Pronto
 
-Use `skills/dex-bootstrap-pai/templates/bootstrap-prompt.md` quando quiser pedir
-esta instalacao a outro agente sem colar token na conversa.
+Use os modelos internos em `skills/dex-bootstrap-pai/templates/` quando quiser
+pedir esta instalacao a outro agente sem colar token na conversa. A skill deve
+escolher o menor modelo suficiente para o caso:
+
+- `minimo-usuario.md`: prompt curto para nova janela/contexto, quando o operador
+  so quer instalar ou atualizar com minimo atrito.
+- `bootstrap-prompt.md`: contrato completo de instalacao/atualizacao, para
+  agentes que precisam de todos os detalhes.
+- `instalar-maquina-nova.md`: instalacao do zero em maquina Windows nova.
+- `atualizar-token-bot.md`: troca de token/bot em Dex Pai ja existente,
+  preservando IDs do `.env`.
+- `informar-id-manual.md`: fallback quando Telegram nao permite descobrir
+  `from.id` por `getUpdates`.
+- `diagnostico-getme-falhou.md`: troubleshooting quando `getMe` retorna erro.
+
+Regra de escolha:
+
+1. Se o usuario pedir "um prompt so" ou abrir nova janela, usar
+   `minimo-usuario.md`.
+2. Se for maquina nova, usar `instalar-maquina-nova.md`.
+3. Se for trocar bot/token em instalacao existente, usar
+   `atualizar-token-bot.md`.
+4. Se o problema for ID nao encontrado, usar `informar-id-manual.md`.
+5. Se o token nao validar no Telegram, usar `diagnostico-getme-falhou.md`.
+6. Se houver duvida entre cenarios, usar `bootstrap-prompt.md`.
 
 ## Nao Fazer
 
