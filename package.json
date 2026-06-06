@@ -25,6 +25,7 @@
     "healthcheck": "tsx scripts/healthcheck.ts",
     "healthcheck:strict": "tsx scripts/healthcheck.ts --strict",
     "healthcheck:live": "tsx scripts/healthcheck.ts --codex-live --telegram-live",
+    "dex:bootstrap-parent": "powershell -ExecutionPolicy Bypass -File .\\scripts\\bootstrap-dex-agent-parent.ps1",
     "install:skill": "powershell -ExecutionPolicy Bypass -File .\\scripts\\install-dex-agent-skill.ps1",
     "dex:install": "powershell -ExecutionPolicy Bypass -File .\\scripts\\provision-dex-agent-project-instance.ps1",
     "dex:update": "powershell -ExecutionPolicy Bypass -File .\\scripts\\update-dex-agent-project-instance.ps1",

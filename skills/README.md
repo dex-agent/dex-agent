@@ -18,6 +18,7 @@ Regras:
 Skills locais do repo:
 
 - `dex-acesso`
+- `dex-bootstrap-pai`
 - `dex-contatos`
 - `dex-install`
 - `dex-memoria`
@@ -43,6 +44,7 @@ Detalhe importante:
 - `skills/dex-print/SKILL.md` e espelho fiel da skill global canonica para enviar prints/screenshot pelo Dex Agent no Telegram como `photo`/`document`, com fallback e confirmacao por `message_id`; audio continua separado em `dex-agent-audio-summary` / `dex-audio`
 - `skills/dex-rede/SKILL.md` e a skill de roteamento entre projetos Dex Agent por alias (`alpha`, `beta`, `gamma`, `dex-pai`), usando helper por API e retornando `message_id`
 - `skills/dex-acesso/SKILL.md` e a skill local de contrato para acesso multiusuario, IDs permitidos, destino proativo/admin e prevencao de midia enviada ao chat errado
+- `skills/dex-bootstrap-pai/SKILL.md` e a skill local para instalar ou atualizar o Dex Agent pai em maquina Windows nova, preparando `C:\CodexProjetos\dex-agent` e `%USERPROFILE%\.dex-agent` a partir de token digitado em prompt seguro
 - `skills/dex-contatos/SKILL.md` e a skill local de contrato para perfil humano por `chat_id`: como chamar a pessoa, tom, nivel de detalhe e preferencias de midia, sem alterar acesso, destino de midia ou memoria operacional
 - `skills/dex-install/SKILL.md` e a skill local de contrato para instalar o Dex Agent em novo projeto filho com bot dedicado, bootstrap local, registry de aliases e evidencia real; o guia operacional fica em `skills/dex-install/README.md` e o prompt pronto em `skills/dex-install/templates/install-prompt.md`
 - `skills/dex-update/SKILL.md` e a skill local de contrato para sincronizar instalacoes filhas existentes preservando `.env`, `.runtime`, tokens e estado local
