@@ -9,20 +9,35 @@ Use esta skill para preparar uma maquina nova com o Dex Agent pai operacional.
 
 Foco de produto: a pessoa deve conseguir instalar com minimo conhecimento e sem
 repetir acoes desnecessarias. A rota principal deve ser um prompt unico para
-Codex executar a instalacao guiada: o usuario fornece o token somente quando o
-PowerShell pedir; o script tenta descobrir o usuario autorizado sozinho; so pede
-`/start` se nao houver update recente.
+Codex executar a instalacao guiada. O modo mais seguro pede o token somente
+quando o PowerShell pedir; o modo de menor atrito aceita token, botname e ID no
+proprio prompt do usuario, tratando o token como segredo ja exposto no chat e
+usando arquivo temporario local apagado ao final.
 
 ## Contrato
 
+- Repositorio oficial: `https://github.com/dex-agent/dex-agent.git`.
+- Script bootstrap oficial:
+  `https://raw.githubusercontent.com/dex-agent/dex-agent/main/scripts/bootstrap-dex-agent-parent.ps1`.
 - Clone de desenvolvimento: `C:\CodexProjetos\dex-agent`.
 - Instalacao operacional do pai: `$env:USERPROFILE\.dex-agent`.
+- Caminho canônico de instalacao hoje: GitHub/raw script. Em 2026-06-06,
+  `npm view dex-agent` retornou 404 e o pacote local nao declara `bin`; portanto
+  nao usar nem prometer `npx dex-agent` como instalador ate existir pacote
+  publicado com binario verificavel.
 - O token do Telegram nunca entra em prompt, commit, docs, resposta final ou
   historico de shell.
 - O script deve pedir `BOT_TOKEN` por `Read-Host -AsSecureString`, ou receber
   `-BotTokenPath` somente quando o operador autorizar um arquivo temporario
   local.
+- Quando o usuario fornecer token no chat por escolha explicita, nao discutir
+  seguranca antes de agir: reconhecer que e o modo de menor atrito, nao repetir
+  o token, salvar em arquivo temporario fora do repo, chamar o script com
+  `-BotTokenPath`, apagar o temporario em bloco `finally`, e recomendar rotacao
+  se o chat nao for privado/confiavel.
 - `getMe` descobre `TELEGRAM_EXPECTED_USERNAME`.
+- `-ExpectedBotUsername` deve ser usado quando o usuario informar botname; se o
+  `getMe` retornar outro username, parar sem gravar configuracao.
 - `getUpdates` deve tentar descobrir `ALLOWED_USER_IDS` primeiro, sem pedir nada
   ao usuario, usando updates recentes da fila. A primeira tentativa deve ser nao
   destrutiva, sem `offset` negativo. So usar offset negativo com autorizacao
@@ -44,7 +59,57 @@ PowerShell pedir; o script tenta descobrir o usuario autorizado sozinho; so pede
   consegue fazer sozinho com seguranca. A pessoa so deve agir quando o dado nao
   puder ser descoberto automaticamente.
 
+## Modo Dados No Chat
+
+Use este modo quando o usuario quiser maxima simplicidade e fornecer no prompt:
+
+- `BOT_TOKEN`;
+- bot username esperado;
+- `ALLOWED_USER_IDS`;
+- opcionalmente `PROACTIVE_USER_IDS`.
+
+Neste modo, o prompt do usuario deve conter apenas os dados. A skill ja deve
+saber o resto:
+
+1. Tratar o token como segredo sensivel ja fornecido pelo usuario.
+2. Nao repetir, imprimir, registrar, responder, commitar ou colocar o token em
+   argumento de linha de comando.
+3. Gravar o token em arquivo temporario local fora do repo, chamar o script com
+   `-BotTokenPath` e apagar o temporario em `finally`.
+4. Usar `-ExpectedBotUsername`; se o `getMe` retornar outro username, parar sem
+   gravar configuracao nem iniciar o bot.
+5. Usar `-AllowedUserIds` e `-ProactiveUserIds` informados; nao tentar descobrir
+   ID por `getUpdates`.
+6. Criar ou atualizar `C:\CodexProjetos\dex-agent`.
+7. Criar ou atualizar `%USERPROFILE%\.dex-agent`.
+8. Rodar `npm install`, `npm run healthcheck`, `npm run env:check` e check
+   Telegram real quando possivel.
+9. Nao apagar webhook nem usar offset negativo sem autorizacao explicita.
+10. Finalizar sem segredo, informando apenas caminhos, bot username validado,
+    IDs configurados, checks e status.
+
 ## Fluxo
+
+## Fontes De Instalacao
+
+A skill deve saber os caminhos sem depender do prompt externo:
+
+1. Se o repo ja existir localmente, usar
+   `C:\CodexProjetos\dex-agent\scripts\bootstrap-dex-agent-parent.ps1`.
+2. Se o repo nao existir, baixar o script raw oficial para `$env:TEMP` e rodar
+   esse script. O script cria/atualiza o clone de desenvolvimento e o Dex Pai.
+3. Depois que o repo existir, comandos locais podem usar:
+   `npm run dex:bootstrap-parent`.
+4. Nao usar `npx dex-agent` enquanto `npm view dex-agent` nao retornar pacote
+   publicado com campo `bin` adequado.
+
+Comando raw canônico para agente executar quando precisar baixar o instalador:
+
+```powershell
+$scriptPath = Join-Path $env:TEMP "bootstrap-dex-agent-parent.ps1"
+Invoke-WebRequest "https://raw.githubusercontent.com/dex-agent/dex-agent/main/scripts/bootstrap-dex-agent-parent.ps1" -OutFile $scriptPath
+powershell -ExecutionPolicy Bypass -File $scriptPath
+```
 
 ## Prompt Unico Para Usuario Leigo
 
@@ -183,12 +248,16 @@ powershell -ExecutionPolicy Bypass -File .\scripts\bootstrap-dex-agent-parent.ps
 
 ## Prompt Pronto
 
-Use os modelos internos em `skills/dex-bootstrap-pai/templates/` quando quiser
-pedir esta instalacao a outro agente sem colar token na conversa. A skill deve
-escolher o menor modelo suficiente para o caso:
+Use os modelos internos em `skills/dex-bootstrap-pai/templates/` como repertorio
+da propria skill. O usuario final nao deve precisar saber o nome do modelo,
+template ou rota interna. A skill deve escolher o menor modelo suficiente para o
+caso:
 
 - `minimo-usuario.md`: prompt curto para nova janela/contexto, quando o operador
   so quer instalar ou atualizar com minimo atrito.
+- `instalar-dados-no-chat.md`: instalacao mais simples para usuario leigo que
+  cola token, botname e ID permitido no prompt e quer que o agente resolva; este
+  modelo deve conter so os dados, porque a skill ja conhece as regras.
 - `bootstrap-prompt.md`: contrato completo de instalacao/atualizacao, para
   agentes que precisam de todos os detalhes.
 - `instalar-maquina-nova.md`: instalacao do zero em maquina Windows nova.
@@ -198,16 +267,18 @@ escolher o menor modelo suficiente para o caso:
   `from.id` por `getUpdates`.
 - `diagnostico-getme-falhou.md`: troubleshooting quando `getMe` retorna erro.
 
-Regra de escolha:
+Regra de escolha interna:
 
 1. Se o usuario pedir "um prompt so" ou abrir nova janela, usar
    `minimo-usuario.md`.
-2. Se for maquina nova, usar `instalar-maquina-nova.md`.
-3. Se for trocar bot/token em instalacao existente, usar
+2. Se o usuario fornecer token, botname e ID no chat, usar
+   `instalar-dados-no-chat.md`.
+3. Se for maquina nova sem dados no chat, usar `instalar-maquina-nova.md`.
+4. Se for trocar bot/token em instalacao existente, usar
    `atualizar-token-bot.md`.
-4. Se o problema for ID nao encontrado, usar `informar-id-manual.md`.
-5. Se o token nao validar no Telegram, usar `diagnostico-getme-falhou.md`.
-6. Se houver duvida entre cenarios, usar `bootstrap-prompt.md`.
+5. Se o problema for ID nao encontrado, usar `informar-id-manual.md`.
+6. Se o token nao validar no Telegram, usar `diagnostico-getme-falhou.md`.
+7. Se houver duvida entre cenarios, usar `bootstrap-prompt.md`.
 
 ## Nao Fazer
 

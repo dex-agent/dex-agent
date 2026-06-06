@@ -3,6 +3,7 @@ param(
   [string]$DevCloneRoot = "C:\CodexProjetos\dex-agent",
   [string]$DexAgentHome = (Join-Path $env:USERPROFILE ".dex-agent"),
   [string]$BotTokenPath = "",
+  [string]$ExpectedBotUsername = "",
   [string]$AllowedUserIds = "",
   [string]$ProactiveUserIds = "",
   [switch]$SkipDevClone,
@@ -369,6 +370,10 @@ if (-not $me.ok -or -not $me.result.username) {
   throw "Telegram getMe falhou para o BOT_TOKEN informado."
 }
 $botUsername = [string]$me.result.username
+$expectedUsername = $ExpectedBotUsername.Trim().TrimStart("@")
+if (-not [string]::IsNullOrWhiteSpace($expectedUsername) -and $botUsername -ne $expectedUsername) {
+  throw "Telegram getMe retornou @$botUsername, mas o bot esperado era @$expectedUsername. Parei sem gravar configuracao para evitar instalar o bot errado."
+}
 Write-Output "Bot validado: @$botUsername"
 
 Write-Step -Number "3/7" -Message "Descobrindo o usuario autorizado."
