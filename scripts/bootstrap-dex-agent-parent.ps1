@@ -17,6 +17,12 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+trap {
+  Write-Output ""
+  Write-Output "[ERRO] $($_.Exception.Message)"
+  exit 1
+}
+
 function Write-Step {
   param(
     [string]$Number,
@@ -352,7 +358,13 @@ if (-not $SkipParentUpdate) {
 
 Write-Step -Number "2/7" -Message "Validando o bot do Telegram pelo token."
 $token = Get-BotToken
-$me = Invoke-TelegramApi -Token $token -Method "getMe"
+Write-Output "Chamando Telegram getMe para validar o token e descobrir o bot username."
+try {
+  $me = Invoke-TelegramApi -Token $token -Method "getMe"
+} catch {
+  $detail = $_.Exception.Message
+  throw "Telegram getMe falhou para o BOT_TOKEN informado. O token pode estar incorreto, revogado, incompleto ou copiado com caractere errado. Gere ou copie novamente no BotFather e rode o instalador de novo. Detalhe sanitizado: $detail"
+}
 if (-not $me.ok -or -not $me.result.username) {
   throw "Telegram getMe falhou para o BOT_TOKEN informado."
 }
@@ -361,10 +373,24 @@ Write-Output "Bot validado: @$botUsername"
 
 Write-Step -Number "3/7" -Message "Descobrindo o usuario autorizado."
 if ([string]::IsNullOrWhiteSpace($AllowedUserIds)) {
-  $AllowedUserIds = Get-UserIdsFromUpdates -Token $token -BotUsername $botUsername
+  $existingEnvPath = Join-Path $resolvedDexAgentHome ".env"
+  $existingAllowedUserIds = Get-DotEnvValue -Path $existingEnvPath -Name "ALLOWED_USER_IDS"
+  if (-not [string]::IsNullOrWhiteSpace($existingAllowedUserIds)) {
+    Write-Output "ALLOWED_USER_IDS existente encontrado no Dex Pai; preservando acesso atual. Para trocar o usuario permitido, rode com -AllowedUserIds."
+    $AllowedUserIds = $existingAllowedUserIds
+  } else {
+    $AllowedUserIds = Get-UserIdsFromUpdates -Token $token -BotUsername $botUsername
+  }
 }
 if ([string]::IsNullOrWhiteSpace($ProactiveUserIds)) {
-  $ProactiveUserIds = $AllowedUserIds
+  $existingEnvPath = Join-Path $resolvedDexAgentHome ".env"
+  $existingProactiveUserIds = Get-DotEnvValue -Path $existingEnvPath -Name "PROACTIVE_USER_IDS"
+  if (-not [string]::IsNullOrWhiteSpace($existingProactiveUserIds)) {
+    Write-Output "PROACTIVE_USER_IDS existente encontrado no Dex Pai; preservando destino proativo atual. Para trocar, rode com -ProactiveUserIds."
+    $ProactiveUserIds = $existingProactiveUserIds
+  } else {
+    $ProactiveUserIds = $AllowedUserIds
+  }
 }
 
 Write-Step -Number "4/7" -Message "Gravando a configuracao local do Dex Pai."

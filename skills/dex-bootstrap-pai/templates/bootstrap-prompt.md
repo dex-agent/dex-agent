@@ -49,7 +49,9 @@ Tarefas:
 6. Usar `getMe` para descobrir o username do bot.
 7. Se `ALLOWED_USER_IDS` nao foi informado, usar `getUpdates` com updates
    recentes para descobrir meu `from.id` sem pedir acao humana primeiro. A
-   primeira tentativa nao deve usar offset negativo.
+   primeira tentativa nao deve usar offset negativo. Em atualizacao de Dex Pai
+   existente, se `ALLOWED_USER_IDS` ja existir no `.env`, preservar o ID atual
+   e nao obrigar nova descoberta.
 8. Se `getUpdates` nao retornar usuario, parar e pedir `-AllowedUserIds`
    explicitamente.
 9. Escrever `.env` somente no Dex Pai local.
@@ -84,6 +86,7 @@ Formato final:
 - Caminho do Dex Pai operacional.
 - Bot username descoberto.
 - Se IDs foram descobertos por getUpdates ou informados manualmente.
+- Se IDs foram preservados do `.env` existente durante troca de bot/token.
 - Checks executados e resultado.
 - Como iniciar/parar/status depois.
 - Nenhum token ou valor sensivel.

@@ -31,6 +31,10 @@ PowerShell pedir; o script tenta descobrir o usuario autorizado sozinho; so pede
 - So sugerir `/start` se nao houver update recente que identifique o usuario.
 - `ALLOWED_USER_IDS` controla quem pode conversar; `PROACTIVE_USER_IDS` controla
   avisos admin/proativos. Na duvida, usar o mesmo ID do dono para ambos.
+- Em atualizacao de Dex Pai existente, se `ALLOWED_USER_IDS` e
+  `PROACTIVE_USER_IDS` ja existirem no `.env`, preservar esses valores ao trocar
+  token/bot. Para trocar a pessoa autorizada, o operador deve informar
+  `-AllowedUserIds` e, se necessario, `-ProactiveUserIds`.
 - O pai nasce com `CODEX_BACKEND=sdk`, workdir `%USERPROFILE%/.dex-agent` e
   `FINAL_ACTIONS_AUTO_OFFER=false`.
 - A skill deve validar que o `.env` ficou presetado antes de declarar pronto:
@@ -145,6 +149,19 @@ Se o repo ja existe localmente:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\bootstrap-dex-agent-parent.ps1 `
+  -Start `
+  -RunTelegramLiveCheck
+```
+
+Para trocar apenas o bot/token do Dex Pai existente, rode o mesmo comando. O
+script deve validar o novo token por `getMe`, atualizar
+`TELEGRAM_EXPECTED_USERNAME` e preservar os IDs existentes no `.env` quando eles
+ja existirem. Se a troca tambem for de pessoa autorizada, use:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\bootstrap-dex-agent-parent.ps1 `
+  -AllowedUserIds "<novo_from_id>" `
+  -ProactiveUserIds "<novo_from_id>" `
   -Start `
   -RunTelegramLiveCheck
 ```
