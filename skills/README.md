@@ -29,6 +29,7 @@ Skills espelhadas:
 
 - `avaliador-memory-candidate`
 - `dex-agent-audio-summary`
+- `dex-audio`
 - `dex-pai`
 - `dex-print`
 - `dex-rede`
@@ -37,7 +38,7 @@ Skills espelhadas:
 Detalhe importante:
 
 - `skills/dex-agent-audio-summary/SKILL.md` e espelho fiel da skill global canonica; ela cobre resumo em audio e audio explicativo enviado pelo proprio bot via `Dex Agent`
-- alias curto oficial dessa skill: `dex-audio`
+- `skills/dex-audio/SKILL.md` e o alias curto oficial dessa skill; ele redireciona para `dex-agent-audio-summary` e nao deve virar contrato separado
 - pedidos de audio real, nota de voz, TTS ou explicacao falada pelo bot devem ir para `dex-agent-audio-summary`; `tele-codex` nao e dona desse envio e deve encaminhar para `dex-audio` ou governanca de fluxo quando o contrato estiver ambiguo
 - em pedido iniciado por Telegram, `dex-audio` e `dex-print` devem responder no chat solicitante; `ALLOWED_USER_IDS` e lista de acesso, nao destino padrao de midia quando ha chat atual
 - `skills/dex-pai/SKILL.md` e espelho fiel da skill global canonica para encaminhar achados de repos filhos ao Dex Agent pai configurado por `TELEGRAM_EXPECTED_USERNAME`, com artefato local e envio por helper, sem depender de aba do Telegram Web
